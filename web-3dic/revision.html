@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Revisión · Web nueva de getUP (antes y ahora)</title>
+<style>
+  :root { --tinta:#221e20; --crema:#f7f2e9; --linea:#ece3d4; --magenta:#e22084; --gris:#807a7c; --verde:#6bbc5f; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, "Segoe UI", sans-serif; background: var(--crema); color: var(--tinta); }
+  header { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 28px; border-bottom: 1px solid var(--linea); position: sticky; top: 0; background: var(--crema); z-index: 2; flex-wrap: wrap; }
+  h1 { margin: 0; font-size: 20px; }
+  h1 small { display: block; font-size: 12px; font-weight: 500; color: var(--gris); margin-top: 2px; }
+  .chips { display: flex; gap: 8px; flex-wrap: wrap; }
+  .chip { border: 1px solid var(--linea); background: transparent; color: var(--tinta); border-radius: 999px; padding: 7px 14px; font-size: 13px; cursor: pointer; text-decoration: none; }
+  .chip.on { background: var(--tinta); color: var(--crema); }
+  main { padding: 24px 28px 60px; display: grid; gap: 28px; max-width: 1500px; margin: 0 auto; }
+  .bloque { background: rgba(255,255,255,.55); border: 1px solid var(--linea); border-radius: 20px; padding: 18px; }
+  .bloque h2 { margin: 0 0 4px; font-size: 17px; }
+  .bloque p.sub { margin: 0 0 14px; color: var(--gris); font-size: 13px; line-height: 1.5; }
+  .par { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); gap: 16px; align-items: start; }
+  .ahora { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
+  body.cel .ahora { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); }
+  body.cel .par { grid-template-columns: minmax(0, 220px) minmax(0, 1fr); }
+  figure { margin: 0; }
+  figcaption { font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--gris); margin-bottom: 6px; }
+  figure img { width: 100%; border-radius: 12px; border: 1px solid var(--linea); cursor: zoom-in; background: #fff; display: block; max-height: 560px; object-fit: cover; object-position: top; }
+  body.cel figure img { max-height: 420px; }
+  .sin-antes { border: 1.5px dashed var(--linea); border-radius: 12px; padding: 18px; font-size: 13px; color: var(--gris); line-height: 1.5; background: #fff; }
+  .voto { display: flex; gap: 8px; align-items: center; margin-top: 14px; flex-wrap: wrap; }
+  .voto button { border: 1px solid var(--linea); background: #fff; border-radius: 999px; padding: 7px 14px; cursor: pointer; font-size: 13px; color: #221e20; }
+  .voto button.si.on { background: var(--verde); color: #fff; border-color: var(--verde); }
+  .voto button.no.on { background: var(--magenta); color: #fff; border-color: var(--magenta); }
+  .voto textarea { flex: 1 1 320px; min-height: 38px; border: 1px solid var(--linea); border-radius: 12px; padding: 8px 10px; font: inherit; font-size: 13px; display: none; }
+  .voto textarea.ver { display: block; }
+  .voto a { font-size: 13px; color: var(--tinta); margin-left: auto; }
+  .nota { font-size: 13.5px; line-height: 1.6; }
+  .nota ul { margin: 6px 0 0; padding-left: 18px; }
+  #visor { position: fixed; inset: 0; background: rgba(0,0,0,.85); display: none; z-index: 9; cursor: zoom-out; overflow: auto; text-align: center; padding: 20px; }
+  #visor img { max-width: min(1440px, 96vw); border-radius: 10px; }
+  #copiar { background: var(--magenta); color: #fff; border: 0; border-radius: 999px; padding: 9px 18px; font-weight: 700; cursor: pointer; }
+  @media (max-width: 800px) { .par, body.cel .par { grid-template-columns: 1fr; } main { padding: 16px; } header { padding: 12px 16px; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Web nueva de getUP · antes y ahora<small>Maqueta local · 2 de diciembre de 2026 · clic en una imagen para verla completa</small></h1>
+  <div class="chips">
+    <button class="chip on" data-vista="pc">Escritorio</button>
+    <button class="chip" data-vista="cel">Celular</button>
+    <a class="chip" href="index.html" target="_blank">Abrir la maqueta</a>
+    <button id="copiar">Copiar comentarios</button>
+  </div>
+</header>
+<main id="main"></main>
+<div id="visor"><img alt=""></div>
+<script>
+/* Cada pantalla: antes (capturas de getup.com.pe hoy) y ahora (maqueta). {d} = pc o cel */
+const PANTALLAS = [
+  { id: 'Portada', t: 'Portada', s: 'Hero con la bolsa getUP y una ilustración de marca, 4 pasos (objetivo → plan → entrega → app), las 4 líneas, Mía, planes con precio web, menú de la semana, cobertura con mapa, testimonios, empresas, preguntas y prueba de 3 días.', antes: ['antes-inicio-{d}', 'antes-inicio2-{d}', 'antes-pasos-{d}'], ahora: [['01-inicio-{d}', 'Portada completa', '#/']] },
+  { id: 'Mía', t: 'Mía, la asistente', s: 'Burbuja flotante en todas las páginas (sabe en qué paso estás) y conversación completa: objetivo, peso opcional, recomienda Low Carb, valida la dirección en el mapa, toma la alergia, cotiza con precio web, pide los datos y termina en «Ir a pagar».', antes: ['antes-inicio-{d}'], antesNota: 'Hoy: chat genérico de WhatsApp en la esquina.', ahora: [['02-inicio-mia-{d}', 'Burbuja abierta', '#/?mia=1'], ['21-mia-{d}', 'Conversación completa', '#/mia']] },
+  { id: 'Quiz', t: 'Quiz inteligente con Mía', s: 'Una pregunta por pantalla con tarjetas ilustradas y barra de avance; Mía comenta cada respuesta. 7 pasos: objetivo, tu día, comidas, gustos/alergias, actividad, peso y estatura (opcional) y dirección con GPS.', antes: ['antes-quiz2-{d}'], ahora: [['03-quiz-1-{d}', '1 · Objetivo', '#/quiz/1'], ['04-quiz-2-{d}', '2 · Tu día', '#/quiz/2'], ['05-quiz-3-{d}', '3 · Comidas', '#/quiz/3'], ['06-quiz-4-{d}', '4 · Gustos y alergias', '#/quiz/4'], ['07-quiz-5-{d}', '5 · Actividad', '#/quiz/5'], ['08-quiz-6-{d}', '6 · Peso (opcional)', '#/quiz/6'], ['09-quiz-7-{d}', '7 · Dirección', '#/quiz/7']] },
+  { id: 'Resultado', t: 'Resultado del quiz', s: 'Línea y plan recomendados con el porqué (según cada respuesta), precio web total, fechas, anillo de macros, ejemplo de menú y dos botones: «Armar mi plan» (precargado) y «Seguir con Mía».', antes: [], antesNota: 'Hoy el quiz termina mandando a una página de producto.', ahora: [['10-resultado-{d}', 'Tu plan ideal', '#/quiz/resultado']] },
+  { id: 'Arma tu plan', t: 'Arma tu plan (configurador)', s: 'Línea → comidas → días (3, 10, 20+2, 40+4, 60+6) y días de entrega → fecha de inicio (cuenta feriados) → dirección con cobertura y turno → restricciones (3 gratis) → resumen. La tarjeta negra suma el precio web en cada paso; en celular va como barra abajo.', antes: ['antes-producto-{d}'], antesNota: 'Hoy: página de producto de Shopify con variantes.', ahora: [['11-arma-1-{d}', '1 · Línea', '#/arma/1'], ['12-arma-2-{d}', '2 · Comidas', '#/arma/2'], ['13-arma-3-{d}', '3 · Días', '#/arma/3'], ['14-arma-4-{d}', '4 · Inicio', '#/arma/4'], ['15-arma-5-{d}', '5 · Dirección', '#/arma/5'], ['16-arma-6-{d}', '6 · Restricciones', '#/arma/6'], ['17-arma-7-{d}', '7 · Resumen', '#/arma/7']] },
+  { id: 'Pago', t: 'Pago y confirmación', s: 'Datos (Mía ya los tiene), boleta o factura (RUC validado), Mercado Pago con tarjeta o Yape / Plin / transferencia subiendo la constancia. Confirmación: «tu plan empieza el lunes 7 de diciembre», qué pasa después y acceso a la app migetup.com.', antes: [], antesNota: 'Hoy: checkout estándar de Shopify (no se capturó para no crear pedidos).', ahora: [['18-pago-tarjeta-{d}', 'Tarjeta · Mercado Pago', '#/pago/tarjeta'], ['19-pago-yape-{d}', 'Yape con constancia', '#/pago/yape'], ['20-confirmacion-{d}', 'Confirmación', '#/confirmacion']] },
+  { id: 'Cobertura', t: 'Cobertura con GPS', s: 'Buscador + «Usar mi ubicación», mapa dibujado de zonas (sin claves de Google) con el distrito marcado y los tres resultados: gratis, recargo S/ 4 por día o «aún no llegamos» con correo. Horarios por zona. El mismo bloque está en el quiz, en Arma tu plan y en Mía.', antes: ['antes-cobertura-{d}', 'antes-delivery-{d}'], ahora: [['22-cobertura-gratis-{d}', 'Sí llegamos · gratis', '#/cobertura/gratis'], ['23-cobertura-recargo-{d}', 'Recargo S/ 4 por día', '#/cobertura/recargo'], ['24-cobertura-fuera-{d}', 'Aún no llegamos', '#/cobertura/fuera']] },
+  { id: 'Planes', t: 'Planes', s: 'Por objetivo (Fit Start, Reset +15, Muscle Up, Office Fit) y por comidas, con la tabla de precio web por línea. Cada plan tiene su página: fotos reales, línea, días, precio y «Armar este plan».', antes: ['antes-inicio3-{d}'], ahora: [['25-planes-{d}', 'Planes', '#/planes'], ['26-plan-detalle-{d}', 'Almuerzos y cenas', '#/plan/almuerzo-cena']] },
+  { id: 'Líneas', t: 'Páginas de cada línea', s: 'Low Carb, Mediterránea, Cetogénica e Hiperproteica: para quién es, macros en anillo, precio web por comida, ejemplo de menú y preguntas.', antes: ['antes-producto-{d}'], ahora: [['27-linea-lowcarb-{d}', 'Low Carb', '#/linea/lowcarb'], ['28-linea-hiper-{d}', 'Hiperproteica', '#/linea/hiperproteica']] },
+  { id: 'Menú', t: 'Menú de la semana', s: 'Por línea y por día, con foto, calorías y macros; el feriado del 8 se muestra ilustrado. Abajo, fotos reales de la producción.', antes: ['antes-platos-{d}'], ahora: [['29-menu-{d}', 'Menú', '#/menu']] },
+  { id: 'Información', t: 'Testimonios, ayuda, familia, empresas, blog, reclamaciones y políticas', s: 'Todo con ilustraciones de la marca y Mía a mano.', antes: ['antes-faq-{d}'], ahora: [['30-testimonios-{d}', 'Testimonios', '#/testimonios'], ['31-preguntas-{d}', 'Preguntas', '#/preguntas'], ['32-nosotros-{d}', 'Familia getUP + prensa', '#/nosotros'], ['33-empresas-{d}', 'Empresas y familias', '#/empresas'], ['34-blog-{d}', 'Blog', '#/blog'], ['35-reclamaciones-{d}', 'Libro de reclamaciones', '#/reclamaciones'], ['36-politicas-{d}', 'Políticas', '#/politicas/delivery']] },
+  { id: 'CMS', t: 'CMS en el ERP · Página web', s: 'Sección nueva «Página web» en el ERP: precios web (rama P. WEB, la misma del POS y de Mía), portada con vista previa en vivo, preguntas frecuentes y menú de la semana (sale de Menú Semanal y Fotos del menú). Las dos últimas: un cambio sin publicar y la web ya con el precio nuevo.', antes: [], antesNota: 'Hoy: precios y textos se editan a mano en Shopify, aparte del ERP.', ahora: [['37-cms-precios-{d}', 'Precios web', '#/cms/precios'], ['38-cms-portada-{d}', 'Portada + vista previa', '#/cms/portada'], ['39-cms-preguntas-{d}', 'Preguntas', '#/cms/contenido/preguntas'], ['40-cms-menu-{d}', 'Menú de la semana', '#/cms/contenido/menu'], ['41-cms-cambio-{d}', 'Cambio sin publicar', '#/cms/precios'], ['42-web-publicado-{d}', 'La web tras publicar', '#/planes']] }
+];
+function pintar() {
+  const d = document.body.classList.contains('cel') ? 'cel' : 'pc';
+  const previo = {};
+  document.querySelectorAll('section[data-id]').forEach(s => { previo[s.dataset.id] = { si: !!s.querySelector('.si.on'), no: !!s.querySelector('.no.on'), t: s.querySelector('textarea').value }; });
+  document.getElementById('main').innerHTML = PANTALLAS.map(p => {
+    const antes = p.antes.length ? p.antes.map(a => `<figure><figcaption>Antes · getup.com.pe</figcaption><img src="capturas/${a.replace('{d}', d)}.jpg" alt="Antes"></figure>`).join('<div style="height:10px"></div>') : '';
+    const nota = p.antesNota ? `<p class="sin-antes" style="margin:${antes ? '10px 0 0' : '0'}">${p.antesNota}</p>` : '';
+    const ahora = p.ahora.map(([img, cap, h]) => `<figure><figcaption>${cap} · <a href="index.html${h.startsWith('#') ? h : h}" target="_blank" style="color:inherit">abrir</a></figcaption><img src="capturas/${img.replace('{d}', d)}.jpg" alt="${cap}"></figure>`).join('');
+    const v = previo[p.id] || {};
+    return `<section class="bloque" data-id="${p.id}"><h2>${p.t}</h2><p class="sub">${p.s}</p>
+      <div class="par"><div>${antes}${nota}</div><div class="ahora" style="${p.ahora.length === 1 ? 'grid-template-columns:1fr' : ''}">${ahora}</div></div>
+      <div class="voto"><button class="si ${v.si ? 'on' : ''}">Me gusta</button><button class="no ${v.no ? 'on' : ''}">Cambiar</button><textarea class="${v.no ? 'ver' : ''}" placeholder="¿Qué cambio?">${v.t || ''}</textarea></div></section>`;
+  }).join('') + `<section class="bloque nota"><b>De dónde sale cada cosa</b><ul>
+    <li><b>Precios:</b> los de getup.com.pe hoy (precio por día: almuerzo S/ 35, almuerzo + cena S/ 56, completa S/ 89; Hiperproteica S/ 40 · 65 · 102). El reparto por comida (desayuno 22, cena 21, snack 11, bebida 6) es un supuesto que da exactamente esos totales; se ajusta en el CMS.</li>
+    <li><b>Recargos</b> S/ 4 y S/ 7 por día y los días de regalo (+2, +4, +6, de la promo Black Week) son de ejemplo.</li>
+    <li><b>Fotos:</b> las de producción y de planes son de getup.com.pe; las de platos individuales son de muestra hasta conectar «Fotos del menú». Los platos y macros del menú también son de ejemplo.</li>
+    <li><b>Mía</b> en la maqueta responde con guion; en producción usaría el mismo cerebro del CRM.</li></ul></section>`;
+  document.querySelectorAll('figure img').forEach(i => i.onclick = () => { visor.querySelector('img').src = i.src; visor.style.display = 'block'; visor.scrollTop = 0; });
+  document.querySelectorAll('.voto').forEach(v => {
+    const si = v.querySelector('.si'), no = v.querySelector('.no'), t = v.querySelector('textarea');
+    si.onclick = () => { si.classList.add('on'); no.classList.remove('on'); t.classList.remove('ver'); };
+    no.onclick = () => { no.classList.add('on'); si.classList.remove('on'); t.classList.add('ver'); t.focus(); };
+  });
+}
+const visor = document.getElementById('visor');
+visor.onclick = () => visor.style.display = 'none';
+document.querySelectorAll('[data-vista]').forEach(b => b.onclick = () => {
+  document.querySelectorAll('[data-vista]').forEach(x => x.classList.toggle('on', x === b));
+  document.body.classList.toggle('cel', b.dataset.vista === 'cel'); pintar();
+});
+document.getElementById('copiar').onclick = async () => {
+  const lineas = [...document.querySelectorAll('section[data-id]')].map(s => {
+    const v = s.querySelector('.si.on') ? 'Me gusta' : s.querySelector('.no.on') ? 'Cambiar: ' + (s.querySelector('textarea').value.trim() || '(sin comentario)') : 'Sin revisar';
+    return `${s.dataset.id}: ${v}`;
+  });
+  const txt = 'Revisión web nueva getUP\n' + lineas.join('\n');
+  try { await navigator.clipboard.writeText(txt); } catch (e) { const a = document.createElement('textarea'); a.value = txt; document.body.appendChild(a); a.select(); document.execCommand('copy'); a.remove(); }
+  const b = document.getElementById('copiar'); b.textContent = 'Copiado'; setTimeout(() => b.textContent = 'Copiar comentarios', 1500);
+};
+pintar();
+</script>
+</body>
+</html>

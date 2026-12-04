@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>getUP! Comida saludable con delivery en Lima</title>
+<link rel="icon" href="recursos/logo/getup-circulo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="vendor/tabler/tabler-icons.min.css">
+<link rel="stylesheet" href="vendor/boxicons/css/boxicons.min.css">
+<link rel="stylesheet" href="css/web.css">
+<link rel="stylesheet" href="css/cms.css">
+<style>
+  /* con barra inferior fija (quiz y arma tu plan) Mía sube para no taparla */
+  @media (max-width:1023px){ body.con-barra .flota{bottom:96px} }
+  body.con-nav .flota{bottom:100px}
+  @media (max-width:1023px){ body.con-nav .wa, body.con-barra .wa{display:none} }
+  @media (min-width:1024px){ body.con-nav .flota{bottom:112px} }
+</style>
+</head>
+<body>
+<!--
+  Maqueta de la web nueva de getUP (diciembre 2026).
+  Navegación por hash: #/ portada · #/quiz/1 · #/arma/1 · #/pago · #/mia · #/cms/precios …
+  El CMS guarda en localStorage: lo que publicas ahí se ve en la web.
+-->
+<div id="app"></div>
+<script src="js/datos.js"></script>
+<script src="js/base.js"></script>
+<script src="js/paginas.js"></script>
+<script src="js/flujo.js"></script>
+<script src="js/cms.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
