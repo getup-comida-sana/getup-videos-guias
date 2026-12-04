@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Drive · getUP! y TastePerú</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Open+Sans:wght@600;700;800&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<style>
+  /* Entrada común del Drive (2-dic-2026): un solo Drive, dos espacios (getUP! y TastePerú), mismo VPS, archivos en Backblaze B2.
+     Base: el login de ELESS Drive (lienzo blanco, panel de arte redondeado a la izquierda, formulario a la derecha). */
+  :root{
+    --negro:#0A0A0A; --texto-2:#5A5A60; --texto-3:#8A8A92; --borde:#E4E4E7; --superficie:#F5F6F8;
+    /* getUP */ --g-tinta:#221E20; --g-crema:#F7F2E9; --g-magenta:#E22084; --g-kraft:#E4D4BA; --g-verde:#6CBB60;
+    /* Taste */ --t-tinta:#0A0A0A; --t-tinta2:#1D1D1B; --t-lima:#A5E406; --t-lima-suave:#EAF6C9; --t-rosa:#F041B9;
+    --suave:cubic-bezier(.2,.8,.2,1);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{font:500 15px/1.45 'Plus Jakarta Sans',system-ui,sans-serif;color:var(--negro);background:#fff}
+  button{font:inherit;cursor:pointer}
+  .vista{display:none;min-height:100vh;min-height:100dvh}
+  .vista.on{display:grid}
+
+  /* ---------- 1. Entrar ---------- */
+  #entrar{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr)}
+  .arte{position:relative;margin:16px;border-radius:32px;overflow:hidden;min-height:calc(100dvh - 32px);display:grid;grid-template-rows:1fr 1fr}
+  .arte .mitad{position:relative;overflow:hidden;padding:32px 40px}
+  .arte .g{background:var(--g-crema)}
+  .arte .t{background:var(--t-tinta2);color:#fff}
+  .arte .marca-drive{position:absolute;left:40px;top:34px;display:flex;align-items:center;gap:10px;font:800 15px 'Plus Jakarta Sans';letter-spacing:.02em;z-index:2}
+  .arte .marca-drive i{width:34px;height:34px;border-radius:11px;background:var(--negro);color:#fff;display:grid;place-items:center;font-size:19px}
+  .arte h2{position:absolute;left:40px;top:96px;margin:0;font:800 40px/1.05 'Plus Jakarta Sans';letter-spacing:-.02em;max-width:330px;z-index:2}
+  .arte .trazo{position:absolute;left:42px;top:196px;width:64px;height:6px;border-radius:9px;background:linear-gradient(90deg,var(--g-magenta) 50%,var(--t-lima) 50%);z-index:2}
+  .arte .g img.persona{position:absolute;right:7%;bottom:-6px;height:96%;max-height:360px;width:auto;filter:drop-shadow(0 16px 22px rgba(34,30,32,.12))}
+  .arte .g .logo{position:absolute;left:40px;bottom:26px;height:44px}
+  .arte .t .logo{position:absolute;left:40px;top:28px;height:70px}
+  .arte .t .llamas{position:absolute;left:0;right:0;bottom:0;height:46px;background:url(entrada/cenefa.svg) repeat-x left bottom/auto 46px;opacity:.95}
+  .arte .t .llama{position:absolute;right:12%;bottom:58px;height:120px;width:auto}
+  .arte .t .frase{position:absolute;left:40px;top:118px;max-width:300px;color:#D9D9D3;font:600 14px/1.45 'Open Sans'}
+  .arte .t .frase b{color:var(--t-lima)}
+
+  .form{display:grid;place-items:center;padding:24px}
+  .caja{width:min(400px,100%)}
+  .caja h1{margin:0;font:800 30px 'Plus Jakarta Sans';letter-spacing:-.01em}
+  .caja .sub{margin:6px 0 26px;color:var(--texto-2)}
+  .campo{margin-bottom:16px}
+  .campo label{display:block;font:700 13px 'Plus Jakarta Sans';margin-bottom:7px}
+  .entrada{display:flex;align-items:center;gap:10px;height:50px;border:1.5px solid var(--borde);border-radius:14px;padding:0 14px;background:#fff;transition:border-color .2s}
+  .entrada:focus-within{border-color:var(--negro)}
+  .entrada i{font-size:20px;color:var(--texto-3)}
+  .entrada input{flex:1;border:0;outline:0;font:500 15px 'Plus Jakarta Sans';background:transparent}
+  .btn{height:52px;border:0;border-radius:99px;display:inline-flex;align-items:center;justify-content:center;gap:9px;font:700 15px 'Plus Jakarta Sans';padding:0 22px}
+  .btn.neg{background:var(--negro);color:#fff;width:100%;margin-top:8px}
+  .btn.neg:hover{background:#2a2a2a}
+  .dos{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:26px;color:var(--texto-3);font-size:13px}
+  .dos img{height:24px}
+  .dos .sep{width:1px;height:22px;background:var(--borde)}
+
+  /* ---------- 2. ¿A qué espacio entras? ---------- */
+  #espacios{grid-template-rows:auto 1fr auto;background:#fff}
+  .tope{display:flex;align-items:center;justify-content:space-between;padding:22px 36px}
+  .tope .marca-drive{display:flex;align-items:center;gap:10px;font:800 15px 'Plus Jakarta Sans'}
+  .tope .marca-drive i{width:34px;height:34px;border-radius:11px;background:var(--negro);color:#fff;display:grid;place-items:center;font-size:19px}
+  .yo{display:flex;align-items:center;gap:10px;font:600 14px 'Plus Jakarta Sans'}
+  .yo b{width:38px;height:38px;border-radius:50%;background:var(--negro);color:#fff;display:grid;place-items:center;font:700 13px 'Plus Jakarta Sans'}
+  .centro{display:grid;align-content:center;justify-items:center;padding:8px 36px 24px}
+  .centro .etq{font:800 12px 'Plus Jakarta Sans';letter-spacing:.18em;text-transform:uppercase;color:var(--texto-3)}
+  .centro h1{margin:8px 0 0;font:800 40px 'Plus Jakarta Sans';letter-spacing:-.02em;text-align:center}
+  .centro .trazo{width:56px;height:6px;border-radius:9px;margin:14px 0 40px;background:linear-gradient(90deg,var(--g-magenta) 50%,var(--t-lima) 50%)}
+  .tarjetas{display:grid;grid-template-columns:repeat(2,minmax(0,420px));gap:28px;width:100%;justify-content:center}
+  .esp{position:relative;border-radius:32px;padding:30px 30px 26px;min-height:300px;display:flex;flex-direction:column;text-decoration:none;color:inherit;overflow:visible;isolation:isolate;transition:transform .35s var(--suave),box-shadow .35s var(--suave)}
+  .esp:hover{transform:translateY(-4px);box-shadow:0 24px 48px rgba(0,0,0,.12)}
+  .esp:focus-visible{outline:3px solid var(--negro);outline-offset:4px}
+  .esp .fondo{position:absolute;inset:0;border-radius:32px;z-index:-1;overflow:hidden}
+  .esp .logo{height:46px;width:auto;align-self:flex-start}
+  .esp .nombre{margin:20px 0 0;font-size:26px;font-weight:800;letter-spacing:-.01em}
+  .esp .que{margin:4px 0 0;font-size:14px;max-width:180px}
+  .esp .cifras{display:flex;gap:18px;margin-top:auto;padding-top:22px;font-size:13px;font-weight:600}
+  .esp .cifras span{display:flex;align-items:center;gap:6px}
+  .esp .cifras i{font-size:18px}
+  .esp .ir{position:absolute;right:24px;bottom:24px;width:54px;height:54px;border-radius:50%;display:grid;place-items:center;font-size:24px;transition:transform .3s var(--suave)}
+  .esp:hover .ir{transform:translateX(4px)}
+  .esp .persona{position:absolute;right:18px;bottom:78px;pointer-events:none}
+  /* getUP */
+  .esp.g .fondo{background:var(--g-crema)}
+  .esp.g{font-family:'Plus Jakarta Sans'}
+  .esp.g .nombre{font-family:'Bricolage Grotesque';font-weight:800}
+  .esp.g .que{color:#5E524C}
+  .esp.g .cifras{color:var(--g-tinta)}
+  .esp.g .cifras i{color:var(--g-magenta)}
+  .esp.g .ir{background:var(--g-tinta);color:#fff}
+  .esp.g .persona{height:196px;right:-4px;bottom:70px;filter:drop-shadow(0 14px 18px rgba(34,30,32,.14))}
+  .esp.g .fruta{position:absolute;right:120px;top:-26px;height:62px;transform:rotate(-8deg)}
+  /* Taste */
+  .esp.t .fondo{background:var(--t-tinta2)}
+  .esp.t .fondo::after{content:"";position:absolute;left:0;right:0;bottom:0;height:40px;background:url(entrada/cenefa.svg) repeat-x left bottom/auto 40px;opacity:.9}
+  .esp.t{color:#fff;font-family:'Open Sans'}
+  .esp.t .nombre{font-family:'Open Sans';font-weight:800}
+  .esp.t .que{color:#C9C9C2}
+  .esp.t .cifras{color:#fff;padding-bottom:30px}
+  .esp.t .cifras i{color:var(--t-lima)}
+  .esp.t .ir{background:var(--t-lima);color:var(--t-tinta);bottom:58px}
+  .esp.t .persona{height:150px;right:30px;bottom:118px}
+  .esp.t .limo{position:absolute;right:96px;top:-22px;width:56px;height:56px;border-radius:50%;border:3px solid var(--t-lima);background:#fff}
+  .esp .ultimo{position:absolute;left:30px;top:-13px;font:800 11px 'Plus Jakarta Sans';letter-spacing:.12em;text-transform:uppercase;padding:6px 11px;border-radius:99px;background:var(--negro);color:#fff}
+
+  .pie{display:flex;align-items:center;justify-content:center;gap:22px;flex-wrap:wrap;padding:20px 36px 30px;color:var(--texto-2);font-size:13px;font-weight:600}
+  .pie .nube{display:flex;align-items:center;gap:10px;background:var(--superficie);border-radius:99px;padding:9px 16px}
+  .pie .nube i{font-size:20px;color:var(--negro)}
+  .pie .barra{width:150px;height:8px;border-radius:9px;background:#E4E4E7;overflow:hidden;display:flex}
+  .pie .barra span:first-child{width:10%;background:var(--g-magenta)}
+  .pie .barra span:last-child{width:24%;background:var(--t-lima)}
+  .pie label{display:flex;align-items:center;gap:8px;cursor:pointer}
+  .interr{width:38px;height:22px;border-radius:99px;background:var(--negro);position:relative}
+  .interr::after{content:"";position:absolute;top:3px;right:3px;width:16px;height:16px;border-radius:50%;background:#fff}
+
+  /* ---------- celular ---------- */
+  @media (max-width:860px){
+    #entrar{grid-template-columns:1fr}
+    .arte{min-height:0;margin:12px;grid-template-rows:auto auto}
+    .arte .mitad{min-height:170px;padding:22px}
+    .arte .marca-drive{left:22px;top:20px}
+    .arte h2{left:22px;top:66px;font-size:24px;max-width:180px}
+    .arte .trazo{left:24px;top:132px}
+    .arte .g img.persona{height:158px;right:-6px}
+    .arte .g .logo,.arte .t .frase{display:none}
+    .arte .t{min-height:130px}
+    .arte .t .logo{left:22px;top:22px;height:56px}
+    .arte .t .llama{height:66px;right:14%;bottom:36px}
+    .arte .t .llamas{height:30px;background-size:auto 30px}
+    .tope{padding:16px 18px}
+    .centro{padding:8px 18px 16px}
+    .centro h1{font-size:28px}
+    .tarjetas{grid-template-columns:1fr;gap:36px}
+    .esp{min-height:240px}
+    .esp.g .persona{height:150px}
+    .esp.t .persona{height:110px;bottom:116px}
+    .esp.g .fruta{right:22px;top:-30px;height:52px}
+    body .aviso-maqueta{position:static;display:block;text-align:center;padding:0 0 14px}
+  }
+  .aviso-maqueta{position:fixed;right:18px;bottom:12px;font:600 11px 'Plus Jakarta Sans';color:var(--texto-3);letter-spacing:.04em}
+</style>
+</head>
+<body>
+
+<!-- 1. ENTRAR -->
+<section class="vista on" id="entrar" aria-label="Entrar al Drive">
+  <div class="arte" aria-hidden="true">
+    <div class="mitad g">
+      <div class="marca-drive"><i class="ti ti-folders"></i>Drive</div>
+      <h2>Todo el equipo, en su carpeta</h2>
+      <div class="trazo"></div>
+      <img class="persona" src="entrada/mujer-bowl.png" alt="">
+      <img class="logo" src="entrada/logo-negro.png" alt="">
+    </div>
+    <div class="mitad t">
+      <img class="logo" src="entrada/logo-landing-blanco.png" alt="">
+      <p class="frase">Un solo Drive para <b>getUP!</b> y <b>TastePerú</b>: fotos, videos y documentos de cada empresa en su propio espacio.</p>
+      <img class="llama" src="entrada/llama-lime.png" alt="">
+      <div class="llamas"></div>
+    </div>
+  </div>
+  <main class="form">
+    <form class="caja" onsubmit="event.preventDefault(); ir('espacios')">
+      <h1>Entrar</h1>
+      <p class="sub">Fotos, videos y documentos del equipo</p>
+      <div class="campo">
+        <label for="correo">Correo</label>
+        <div class="entrada"><i class="ti ti-mail"></i><input id="correo" type="email" value="administrador@equipo.pe" autocomplete="off"></div>
+      </div>
+      <div class="campo">
+        <label for="clave">Contraseña</label>
+        <div class="entrada"><i class="ti ti-lock"></i><input id="clave" type="password" value="maqueta123" autocomplete="off"><i class="ti ti-eye"></i></div>
+      </div>
+      <button class="btn neg" type="submit"><i class="ti ti-login-2"></i>Entrar</button>
+      <div class="dos"><img src="entrada/logo-negro.png" alt="getUP!"><span class="sep"></span><img src="entrada/logo-taste.svg" alt="TastePerú" style="height:34px"></div>
+    </form>
+  </main>
+</section>
+
+<!-- 2. ¿A QUÉ ESPACIO ENTRAS? -->
+<section class="vista" id="espacios" aria-label="Elegir espacio">
+  <header class="tope">
+    <div class="marca-drive"><i class="ti ti-folders"></i>Drive</div>
+    <div class="yo">Administrador <b>AD</b></div>
+  </header>
+  <div class="centro">
+    <div class="etq">Tienes acceso a 2 espacios</div>
+    <h1>¿A qué espacio entras?</h1>
+    <div class="trazo"></div>
+    <div class="tarjetas">
+      <a class="esp g" href="getup/index.html#inicio" aria-label="Entrar al espacio de getUP!">
+        <span class="fondo"></span>
+        <span class="ultimo">Último usado</span>
+        <img class="fruta" src="entrada/aguacate-brocoli.png" alt="">
+        <img class="logo" src="entrada/logo-negro.png" alt="getUP!">
+        <p class="nombre">getUP!</p>
+        <p class="que">Cocina, marketing, equipo y administración</p>
+        <div class="cifras"><span><i class="ti ti-files"></i>109</span><span><i class="ti ti-database"></i>9,8 GB</span></div>
+        <img class="persona" src="entrada/mujer-bowl.png" alt="">
+        <span class="ir" aria-hidden="true"><i class="ti ti-arrow-right"></i></span>
+      </a>
+      <a class="esp t" href="taste/index.html#inicio" aria-label="Entrar al espacio de TastePerú">
+        <span class="fondo"></span>
+        <img class="limo" src="entrada/limo-avatar.png" alt="">
+        <img class="logo" src="entrada/logo-landing-blanco.png" alt="TastePerú" style="height:58px">
+        <p class="nombre">TastePerú</p>
+        <p class="que">Experiencias, marketing, operaciones y administración</p>
+        <div class="cifras"><span><i class="ti ti-files"></i>137</span><span><i class="ti ti-database"></i>24,2 GB</span></div>
+        <img class="persona" src="entrada/llama-lime.png" alt="">
+        <span class="ir" aria-hidden="true"><i class="ti ti-arrow-right"></i></span>
+      </a>
+    </div>
+  </div>
+  <footer class="pie">
+    <span class="nube"><i class="ti ti-cloud"></i>34 GB usados · ampliable con Backblaze B2 <span class="barra"><span></span><span></span></span></span>
+    <label><span class="interr" aria-hidden="true"></span>Entrar directo al último espacio</label>
+  </footer>
+</section>
+
+<span class="aviso-maqueta">Maqueta · datos de ejemplo</span>
+<script>
+  function ir(v){ document.querySelectorAll('.vista').forEach(s => s.classList.toggle('on', s.id === v)); history.replaceState(null, '', '#' + v); }
+  if (location.hash === '#espacios') ir('espacios');
+</script>
+</body>
+</html>
